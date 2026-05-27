@@ -23,7 +23,7 @@
 
 - **主仓库：** https://github.com/iskyseraph/SkillNexus
 - **文档系列：** https://skyseraph.github.io/series/skill-nexus/
-- **作者博客：** https://skyseraph.github.io
+- **作者博客：** https://skyseraph.github.io 
 
 ## 🛠️ 本地开发
 
