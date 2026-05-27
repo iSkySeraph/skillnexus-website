@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillNexus - AI Skill 全生命周期创造平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d4ff;
+            --secondary: #7b2ff7;
+            --dark: #0a0e27;
+            --darker: #050816;
+            --text: #e0e6ed;
+            --text-dim: #8892b0;
+            --accent: #64ffda;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--darker);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* 动态背景 */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at top, #1a1f3a 0%, var(--darker) 50%);
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(123, 47, 247, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 212, 255, 0.15) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
+        /* 导航栏 */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 5%;
+            background: rgba(10, 14, 39, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(100, 255, 218, 0.1);
+        }
+
+        nav .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            transition: color 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        /* Hero 区域 */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 5%;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #fff 0%, var(--primary) 50%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+
+        .hero .subtitle {
+            font-size: 1.5rem;
+            color: var(--text-dim);
+            margin-bottom: 3rem;
+            font-weight: 300;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-secondary {
+            border: 2px solid var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(100, 255, 218, 0.1);
+        }
+
+        /* 流程图 */
+        .flow-section {
+            padding: 8rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .flow-diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 4rem;
+        }
+
+        .flow-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(100, 255, 218, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            min-width: 150px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .flow-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px rgba(100, 255, 218, 0.2);
+        }
+
+        .flow-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .flow-arrow {
+            color: var(--primary);
+            font-size: 2rem;
+        }
+
+        /* 功能卡片 */
+        .features {
+            padding: 8rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-dim);
+            margin-bottom: 4rem;
+            font-size: 1.2rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            border-radius: 16px;
+            padding: 2.5rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.05), rgba(123, 47, 247, 0.05));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+
+        .feature-card p {
+            color: var(--text-dim);
+            line-height: 1.8;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .feature-list li {
+            padding: 0.5rem 0;
+            color: var(--text-dim);
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .feature-list li::before {
+            content: '▹';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+
+        /* 统计数据 */
+        .stats {
+            padding: 6rem 5%;
+            background: rgba(255, 255, 255, 0.02);
+            border-top: 1px solid rgba(100, 255, 218, 0.1);
+            border-bottom: 1px solid rgba(100, 255, 218, 0.1);
+        }
+
+        .stats-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 3rem;
+            text-align: center;
+        }
+
+        .stat-item h3 {
+            font-size: 3rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-item p {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+        }
+
+        /* 技术栈 */
+        .tech-stack {
+            padding: 8rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+
+        .tech-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .tech-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-5px);
+        }
+
+        .tech-card h4 {
+            color: var(--accent);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        /* Footer */
+        footer {
+            padding: 4rem 5%;
+            background: rgba(0, 0, 0, 0.3);
+            border-top: 1px solid rgba(100, 255, 218, 0.1);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+        }
+
+        .footer-section h4 {
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section a {
+            color: var(--text-dim);
+            text-decoration: none;
+            display: block;
+            padding: 0.5rem 0;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: var(--accent);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(100, 255, 218, 0.1);
+            color: var(--text-dim);
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            .hero .subtitle {
+                font-size: 1.2rem;
+            }
+            .nav-links {
+                display: none;
+            }
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+
+    <!-- 导航栏 -->
+    <nav>
+        <div class="container">
+            <div class="logo">⚡ SkillNexus</div>
+            <ul class="nav-links">
+                <li><a href="#features">功能</a></li>
+                <li><a href="#tech">技术</a></li>
+                <li><a href="https://github.com/iskyseraph/SkillNexus">GitHub</a></li>
+                <li><a href="https://skyseraph.github.io/series/skill-nexus/">文档</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero 区域 -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>SkillNexus</h1>
+            <p class="subtitle">AI Skill 全生命周期创造平台<br>让能力可生成、可量化、可管理、可成长</p>
+            <div class="cta-buttons">
+                <a href="https://github.com/iskyseraph/SkillNexus" class="btn btn-primary">立即开始</a>
+                <a href="https://skyseraph.github.io/series/skill-nexus/" class="btn btn-secondary">查看文档</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 流程图 -->
+    <section class="flow-section">
+        <h2 class="section-title">完整闭环流程</h2>
+        <p class="section-subtitle">从生成到评测到进化，系统化培育 AI 能力</p>
+        <div class="flow-diagram">
+            <div class="flow-item">
+                <div class="flow-icon">🏠</div>
+                <h3>Home</h3>
+                <p>管理</p>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-item">
+                <div class="flow-icon">🎨</div>
+                <h3>Studio</h3>
+                <p>生成</p>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-item">
+                <div class="flow-icon">🧪</div>
+                <h3>TestCase</h3>
+                <p>用例</p>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-item">
+                <div class="flow-icon">📊</div>
+                <h3>Eval</h3>
+                <p>评测</p>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-item">
+                <div class="flow-icon">🧬</div>
+                <h3>Evo</h3>
+                <p>进化</p>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-item">
+                <div class="flow-icon">🏆</div>
+                <h3>Trending</h3>
+                <p>榜单</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 核心功能 -->
+    <section class="features" id="features">
+        <h2 class="section-title">核心功能</h2>
+        <p class="section-subtitle">业界最完整的 Skill 全生命周期工具链</p>
+
+        <div class="feature-grid">
+            <div class="feature-card">
+                <span class="feature-icon">🎨</span>
+                <h3>Studio — 智能生成</h3>
+                <p>5 种生成模式，流式 AI 辅助创作</p>
+                <ul class="feature-list">
+                    <li>基于提示词生成</li>
+                    <li>基于示例归纳</li>
+                    <li>对话历史提取</li>
+                    <li>数字蒸馏（从数据中提取规律）</li>
+                    <li>手动精细编辑</li>
+                    <li>5 维质量验证</li>
+                </ul>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">📊</span>
+                <h3>Eval — 8 维评测</h3>
+                <p>业界最细粒度的 Skill 评测框架</p>
+                <ul class="feature-list">
+                    <li>G1-G5: 任务质量评测</li>
+                    <li>S1-S3: Skill 质量评测</li>
+                    <li>3 种评测模式</li>
+                    <li>雷达图 + 热力图可视化</li>
+                    <li>并发评判，实时进度</li>
+                </ul>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">🧬</span>
+                <h3>Evo — 多策略进化</h3>
+                <p>8 种进化引擎，自动改进 Skill</p>
+                <ul class="feature-list">
+                    <li>EvoSkill: 最差样本驱动</li>
+                    <li>CoEvoSkill: 生成器-验证器循环</li>
+                    <li>SkillX: 成功模式提取</li>
+                    <li>SkillClaw: 集体失败分析</li>
+                    <li>SkillMOO: 多目标优化</li>
+                </ul>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">🏠</span>
+                <h3>Home — 统一管理</h3>
+                <p>管理所有 Skill 资产，多来源支持</p>
+                <ul class="feature-list">
+                    <li>GitHub Marketplace 一键安装</li>
+                    <li>扫描 12+ AI 工具目录</li>
+                    <li>文件树浏览与预览</li>
+                    <li>进化链可视化</li>
+                    <li>导出到 AI 工具</li>
+                </ul>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">🧪</span>
+                <h3>TestCase — 用例管理</h3>
+                <p>系统化管理评测数据集</p>
+                <ul class="feature-list">
+                    <li>手动 CRUD 测试用例</li>
+                    <li>AI 批量生成（1-20 个）</li>
+                    <li>3 种评判类型：llm / grep / command</li>
+                    <li>NDJSON 流式输出</li>
+                </ul>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">🏆</span>
+                <h3>Trending — 能力榜单</h3>
+                <p>发现高质量 Skill，指导进化方向</p>
+                <ul class="feature-list">
+                    <li>按总分或单维度排名</li>
+                    <li>实时聚合 eval 历史</li>
+                    <li>可视化对比分析</li>
+                    <li>进化效果追踪</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- 统计数据 -->
+    <section class="stats">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <h3>8</h3>
+                <p>进化引擎</p>
+            </div>
+            <div class="stat-item">
+                <h3>8D</h3>
+                <p>评测维度</p>
+            </div>
+            <div class="stat-item">
+                <h3>13</h3>
+                <p>AI Provider</p>
+            </div>
+            <div class="stat-item">
+                <h3>818</h3>
+                <p>测试用例</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 技术栈 -->
+    <section class="tech-stack" id="tech">
+        <h2 class="section-title">技术架构</h2>
+        <p class="section-subtitle">现代化技术栈 + 7 条 IPC 安全不变量</p>
+
+        <div class="tech-grid">
+            <div class="tech-card">
+                <h4>桌面框架</h4>
+                <p>Electron 31<br>electron-vite 2.3</p>
+            </div>
+            <div class="tech-card">
+                <h4>前端</h4>
+                <p>React 18<br>TypeScript 5.5</p>
+            </div>
+            <div class="tech-card">
+                <h4>数据存储</h4>
+                <p>SQLite (better-sqlite3)<br>electron-store</p>
+            </div>
+            <div class="tech-card">
+                <h4>AI SDK</h4>
+                <p>@anthropic-ai/sdk<br>OpenAI 兼容</p>
+            </div>
+            <div class="tech-card">
+                <h4>测试</h4>
+                <p>Vitest 2<br>818 个测试</p>
+            </div>
+            <div class="tech-card">
+                <h4>平台</h4>
+                <p>macOS<br>Windows</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CLI 工具 -->
+    <section class="features">
+        <h2 class="section-title">CLI 工具</h2>
+        <p class="section-subtitle">自动化流程、CI/CD 集成、脚本调用</p>
+
+        <div class="feature-grid">
+            <div class="feature-card">
+                <span class="feature-icon">⚡</span>
+                <h3>快速开始</h3>
+                <p style="font-family: monospace; background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                    npm run cli:link<br>
+                    skillnexus --help
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">🤖</span>
+                <h3>AI 生成</h3>
+                <p style="font-family: monospace; background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px; margin-top: 1rem; font-size: 0.85rem;">
+                    skillnexus generate<br>
+                    --prompt "代码审查 Skill"
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">📊</span>
+                <h3>评测</h3>
+                <p style="font-family: monospace; background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px; margin-top: 1rem; font-size: 0.85rem;">
+                    skillnexus eval<br>
+                    ./skill.md --tests auto
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">🧬</span>
+                <h3>进化</h3>
+                <p style="font-family: monospace; background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px; margin-top: 1rem; font-size: 0.85rem;">
+                    skillnexus evolve<br>
+                    ./skill.md --engine coevo
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>产品</h4>
+                <ul>
+                    <li><a href="https://github.com/iskyseraph/SkillNexus">GitHub</a></li>
+                    <li><a href="https://github.com/iskyseraph/SkillNexus/releases">下载</a></li>
+                    <li><a href="https://skyseraph.github.io/series/skill-nexus/">文档</a></li>
+                    <li><a href="https://github.com/iskyseraph/SkillNexus/issues">反馈</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h4>资源</h4>
+                <ul>
+                    <li><a href="https://skyseraph.github.io/series/skill-nexus/2026/02-quickstart">快速开始</a></li>
+                    <li><a href="https://skyseraph.github.io/series/skill-nexus/2026/04-eval">评测框架</a></li>
+                    <li><a href="https://skyseraph.github.io/series/skill-nexus/2026/05-evo">进化引擎</a></li>
+                    <li><a href="https://skyseraph.github.io/series/skill-nexus/2026/07-architecture">技术架构</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h4>社区</h4>
+                <ul>
+                    <li><a href="https://github.com/iskyseraph/SkillNexus/discussions">讨论区</a></li>
+                    <li><a href="https://github.com/iskyseraph/SkillNexus/blob/main/marketplace/README.md">Marketplace</a></li>
+                    <li><a href="https://skyseraph.github.io">作者博客</a></li>
+                    <li><a href="https://github.com/iskyseraph/SkillNexus/blob/main/CLAUDE.md">贡献指南</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h4>关于</h4>
+                <ul>
+                    <li><a href="https://github.com/iskyseraph/SkillNexus/blob/main/LICENSE">Apache 2.0 许可证</a></li>
+                    <li><a href="https://skyseraph.github.io/posts/2026/agent-skill-autonomous/">理论基础</a></li>
+                    <li><a href="https://agentskills.io">Agent Skills 标准</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>Made with ❤️ by <a href="https://skyseraph.github.io" style="color: var(--accent);">skyseraph</a></p>
+            <p style="margin-top: 0.5rem;">© 2026 SkillNexus. All rights reserved.</p>
+        </div>
+    </footer>
+
+</body>
+</html>
